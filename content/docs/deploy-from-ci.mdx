@@ -34,10 +34,12 @@ and the name of the missing scope. The one widening it may make is **`--team`**:
 it moves a draft to the workspace, where the team can read it.
 
 The indirect way onto the site is closed too: a mounted folder puts a page on
-the site only for a credential with `sites:write`. So a publish-only token's
-release or `--slug`, on a page that follows a mounted folder, leaves the page
-**waiting for an admin** — exit 7, `site_waiting` — and never puts it on the
-site. A move into a mounted folder leaves the page off the site and not
+the site only for a credential with `sites:write`. So with a publish-only
+token, releasing a page that follows a mounted folder but isn't on the site
+yet, or changing its slug, leaves it **waiting for an admin** — exit 7,
+`site_waiting`. A page already on the site stays there when you release again
+(exit 0), but a slug change takes it off until an admin approves the new
+address. A move into a mounted folder leaves the page off the site and not
 waiting (exit 0): a move never follows the folder, and `--inherit` needs
 `shares:write`.
 
@@ -321,8 +323,8 @@ never undone, even when a later step in the same run fails. The page stays a
 workspace page, readable by the team. A page the run created is deleted after
 a failure.
 
-A run that finishes never leaves the page more open than it asked for, and a
-run killed part-way through usually leaves it less open, **with two
+A run that finishes usually leaves the page no more open than it asked for,
+and a run killed part-way through usually leaves it less open, **with two
 exceptions**:
 
 - **`--team`.** A draft the run moved to the workspace stays there, readable
@@ -330,8 +332,12 @@ exceptions**:
 - **`--site-path none` on a page that a mounted folder is about to route.**
   The folder puts the page on the site first and the run takes it off
   afterwards, so a run killed in between leaves the page on the site, readable
-  by the site's audience. If such a run is interrupted, check the page's site
-  paths.
+  by the site's audience. So does a run whose unmount fails: it stops with the
+  page still on the site, `needs_attention: true`, and a `state` line that
+  says "the page may still be on the site: check its routes". Its exit code is
+  the unmount's: 6 when pl4m can't be reached or answers with a server error,
+  4 when the token or role is refused, 1 for another refusal. Check the page's
+  site paths after either.
 
 ## Two runs at once
 
