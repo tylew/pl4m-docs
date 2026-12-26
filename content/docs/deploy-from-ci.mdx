@@ -334,10 +334,9 @@ exceptions**:
   afterwards, so a run killed in between leaves the page on the site, readable
   by the site's audience. So does a run whose unmount fails: it stops with the
   page still on the site, `needs_attention: true`, and a `state` line that
-  says "the page may still be on the site: check its routes". Its exit code is
-  the unmount's: 6 when pl4m can't be reached or answers with a server error,
-  4 when the token or role is refused, 1 for another refusal. Check the page's
-  site paths after either.
+  says "the page may still be on the site: check its routes". It exits with
+  the unmount's own error (see [Exit codes](#exit-codes)): 6, for example,
+  when pl4m can't be reached. Check the page's site paths after either.
 
 ## Two runs at once
 
